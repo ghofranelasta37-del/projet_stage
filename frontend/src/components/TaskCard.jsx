@@ -1,5 +1,6 @@
 import React from 'react';
 import { isOverdue, isDueSoon, formatDate } from '../utils/dateUtils';
+import { translateStatus, translateCategory } from '../utils/translations';
 
 function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
   const getStatusColor = (status) => {
@@ -57,7 +58,7 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
               {task.title}
             </h3>
             <div className={`w-2.5 h-2.5 rounded-full ${getPriorityColor(task.priority)} shadow-sm`} 
-                 title={`Priority: ${task.priority}`} />
+                 title={`Priorité : ${task.priority === 'high' ? 'Élevée' : task.priority === 'medium' ? 'Moyenne' : 'Faible'}`} />
           </div>
           {task.description && (
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2 leading-relaxed">
@@ -83,8 +84,8 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
               : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600'
           }`}>
             📅 {formatDate(task.due_date)}
-            {taskIsOverdue && ' ⚠️ OVERDUE'}
-            {!taskIsOverdue && taskIsDueSoon && ' ⏰ Due Soon'}
+            {taskIsOverdue && ' ⚠️ EN RETARD'}
+            {!taskIsOverdue && taskIsDueSoon && ' ⏰ Bientôt'}
           </span>
         )}
       </div>
@@ -95,23 +96,23 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
           onChange={(e) => onStatusChange(task.id, e.target.value)}
           className="text-sm font-semibold border-2 border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm hover:border-indigo-400 transition-colors"
         >
-          <option value="to_do">To Do</option>
-          <option value="in_progress">In Progress</option>
-          <option value="completed">Completed</option>
-          <option value="canceled">Canceled</option>
+          <option value="to_do">À faire</option>
+          <option value="in_progress">En cours</option>
+          <option value="completed">Terminé</option>
+          <option value="canceled">Annulé</option>
         </select>
         <div className="flex space-x-1.5">
           <button
             onClick={() => onEdit(task)}
             className="px-2.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors shadow-sm"
-            title="Edit task"
+            title="Modifier la tâche"
           >
             ✏️
           </button>
           <button
             onClick={() => onDelete(task.id)}
             className="px-2.5 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors shadow-sm"
-            title="Delete task"
+            title="Supprimer la tâche"
           >
             🗑️
           </button>

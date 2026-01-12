@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { translateStatus, translatePriority, translateCategory } from '../utils/translations';
 
 function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
   const [formData, setFormData] = useState({
@@ -62,7 +63,7 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
         {/* Compact Header */}
         <div className="px-5 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-gray-800">
           <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-            {task ? '✏️ Edit Task' : '➕ New Task'}
+            {task ? '✏️ Modifier la Tâche' : '➕ Nouvelle Tâche'}
           </h2>
           <button
             onClick={onClose}
@@ -85,7 +86,7 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
               value={formData.title}
               onChange={handleChange}
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-              placeholder="Task title *"
+              placeholder="Titre de la tâche *"
             />
           </div>
 
@@ -98,7 +99,7 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
               value={formData.description}
               onChange={handleChange}
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none"
-              placeholder="Description (optional)"
+              placeholder="Description (optionnelle)"
             />
           </div>
 
@@ -112,10 +113,10 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
                 onChange={handleChange}
                 className="w-full px-3 py-2 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
               >
-                <option value="to_do">📋 To Do</option>
-                <option value="in_progress">🔄 In Progress</option>
-                <option value="completed">✅ Completed</option>
-                <option value="canceled">❌ Canceled</option>
+                <option value="to_do">📋 À faire</option>
+                <option value="in_progress">🔄 En cours</option>
+                <option value="completed">✅ Terminé</option>
+                <option value="canceled">❌ Annulé</option>
               </select>
             </div>
             <div>
@@ -126,9 +127,9 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
                 onChange={handleChange}
                 className="w-full px-3 py-2 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
               >
-                <option value="low">🟢 Low</option>
-                <option value="medium">🟡 Medium</option>
-                <option value="high">🔴 High</option>
+                <option value="low">🟢 Faible</option>
+                <option value="medium">🟡 Moyenne</option>
+                <option value="high">🔴 Élevée</option>
               </select>
             </div>
           </div>
@@ -143,9 +144,9 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
                 onChange={handleChange}
                 className="w-full px-3 py-2 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
               >
-                <option value="personal">👤 Personal</option>
-                <option value="work">💼 Work</option>
-                <option value="other">📁 Other</option>
+                <option value="personal">👤 Personnel</option>
+                <option value="work">💼 Travail</option>
+                <option value="other">📁 Autre</option>
               </select>
             </div>
             <div>
@@ -167,14 +168,14 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm('Are you sure you want to delete this task?')) {
+                    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
                       onDelete(task.id);
                       onClose();
                     }
                   }}
                   className="px-3 py-1.5 text-xs font-bold !text-white !bg-red-600 hover:!bg-red-700 rounded-lg transition-colors shadow-sm border-2 border-red-500"
                 >
-                  🗑️ Delete
+                  🗑️ Supprimer
                 </button>
               )}
             </div>
@@ -184,13 +185,13 @@ function TaskForm({ task, isOpen, onClose, onSubmit, onDelete }) {
                 onClick={onClose}
                 className="px-4 py-1.5 text-xs font-semibold !text-gray-700 dark:!text-gray-200 !bg-gray-200 dark:!bg-gray-600 border-2 border-gray-400 dark:border-gray-500 rounded-lg hover:!bg-gray-300 dark:hover:!bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all"
               >
-                Cancel
+                Annuler
               </button>
               <button
                 type="submit"
                 className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105"
               >
-                {task ? '💾 Update' : '✨ Create'}
+                {task ? '💾 Mettre à jour' : '✨ Créer'}
               </button>
             </div>
           </div>

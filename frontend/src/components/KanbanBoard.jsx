@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { isOverdue, isDueSoon, formatDate } from '../utils/dateUtils';
+import { translateCategory } from '../utils/translations';
 
 function KanbanTask({ task, onEdit, onDelete }) {
   const {
@@ -96,15 +97,15 @@ function KanbanTask({ task, onEdit, onDelete }) {
               : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
           }`}>
             📅 {formatDate(task.due_date)}
-            {taskIsOverdue && ' ⚠️ OVERDUE'}
-            {!taskIsOverdue && taskIsDueSoon && ' ⏰ Due Soon'}
+            {taskIsOverdue && ' ⚠️ EN RETARD'}
+            {!taskIsOverdue && taskIsDueSoon && ' ⏰ Bientôt'}
           </span>
         )}
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
         <span className="text-xs text-gray-500 dark:text-gray-400">
-          {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+          {task.priority === 'high' ? 'Élevée' : task.priority === 'medium' ? 'Moyenne' : 'Faible'}
         </span>
         <div className="flex space-x-1">
           <button
@@ -113,7 +114,7 @@ function KanbanTask({ task, onEdit, onDelete }) {
               onEdit(task);
             }}
             className="px-2 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors"
-            title="Edit"
+            title="Modifier"
           >
             ✏️
           </button>
@@ -123,7 +124,7 @@ function KanbanTask({ task, onEdit, onDelete }) {
               onDelete(task.id);
             }}
             className="px-2 py-1 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded transition-colors"
-            title="Delete"
+            title="Supprimer"
           >
             🗑️
           </button>
@@ -249,10 +250,10 @@ function KanbanBoard({ tasks, onStatusChange, onEdit, onDelete }) {
   const activeTask = activeId ? tasks.find(t => t.id === activeId) : null;
 
   const columnConfig = [
-    { id: 'column-to_do', status: 'to_do', title: 'To Do', color: 'border-gray-300' },
-    { id: 'column-in_progress', status: 'in_progress', title: 'In Progress', color: 'border-blue-300' },
-    { id: 'column-completed', status: 'completed', title: 'Completed', color: 'border-green-300' },
-    { id: 'column-canceled', status: 'canceled', title: 'Canceled', color: 'border-red-300' },
+    { id: 'column-to_do', status: 'to_do', title: 'À faire', color: 'border-gray-300' },
+    { id: 'column-in_progress', status: 'in_progress', title: 'En cours', color: 'border-blue-300' },
+    { id: 'column-completed', status: 'completed', title: 'Terminé', color: 'border-green-300' },
+    { id: 'column-canceled', status: 'canceled', title: 'Annulé', color: 'border-red-300' },
   ];
 
   return (

@@ -55,7 +55,7 @@ function App() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="text-gray-600 dark:text-gray-300">Loading...</div>
+        <div className="text-gray-600 dark:text-gray-300">Chargement...</div>
       </div>
     )
   }
@@ -87,7 +87,7 @@ function App() {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <h1 className="text-xl font-bold text-white">
-                📋 Task Manager
+                📋 Gestionnaire de Tâches
               </h1>
             </div>
             <div className="flex items-center space-x-4">
@@ -100,7 +100,7 @@ function App() {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs text-white/80 font-medium">
-                      {user.name || 'User'}
+                      {user.name || 'Utilisateur'}
                     </span>
                     <span className="text-xs text-white/60">
                       {user.email}
@@ -130,7 +130,7 @@ function App() {
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-                Logout
+                Déconnexion
               </button>
             </div>
           </div>

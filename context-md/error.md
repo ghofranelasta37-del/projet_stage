@@ -1,7 +1,0 @@
-react-dom_client.js?v=9b1c3d02:20103 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
-:8000/api/tasks?sort_by=created_at&sort_order=desc:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)
-TaskList.jsx?t=1768238741453:30 Error fetching tasks: AxiosErrorcode: "ERR_BAD_REQUEST"config: {transitional: {…}, adapter: Array(3), transformRequest: Array(1), transformResponse: Array(1), timeout: 0, …}message: "Request failed with status code 401"name: "AxiosError"request: XMLHttpRequest {onreadystatechange: null, readyState: 4, timeout: 0, withCredentials: false, upload: XMLHttpRequestUpload, …}response: {data: {…}, status: 401, statusText: 'Unauthorized', headers: AxiosHeaders, config: {…}, …}status: 401stack: "AxiosError: Request failed with status code 401\n    at settle (http://localhost:3000/node_modules/.vite/deps/axios.js?v=302fb3a0:1257:12)\n    at XMLHttpRequest.onloadend (http://localhost:3000/node_modules/.vite/deps/axios.js?v=302fb3a0:1606:7)\n    at Axios.request (http://localhost:3000/node_modules/.vite/deps/axios.js?v=302fb3a0:2223:41)\n    at async fetchTasks (http://localhost:3000/src/components/TaskList.jsx?t=1768238741453:27:24)"[[Prototype]]: Error
-fetchTasks @ TaskList.jsx?t=1768238741453:30
-:8000/api/tasks:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)
-TaskList.jsx:44 Error creating task: AxiosError
-handleCreateTask @ TaskList.jsx:44

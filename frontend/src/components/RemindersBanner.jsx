@@ -29,7 +29,7 @@ function RemindersBanner({ tasks }) {
             </div>
             <div className="ml-3 flex-1">
               <h3 className="text-sm font-bold text-red-800 dark:text-red-300 mb-2">
-                ⚠️ {overdueTasks.length} Overdue Task{overdueTasks.length !== 1 ? 's' : ''}
+                ⚠️ {overdueTasks.length} Tâche{overdueTasks.length !== 1 ? 's' : ''} en Retard
               </h3>
               <div className="space-y-1">
                 {overdueTasks.slice(0, 3).map((task) => {
@@ -38,14 +38,14 @@ function RemindersBanner({ tasks }) {
                     <div key={task.id} className="text-sm text-red-700 dark:text-red-300 flex items-center justify-between">
                       <span className="font-medium">{task.title}</span>
                       <span className="text-xs bg-red-200 dark:bg-red-800 px-2 py-0.5 rounded">
-                        {daysOverdue} day{daysOverdue !== 1 ? 's' : ''} overdue
+                        {daysOverdue} jour{daysOverdue !== 1 ? 's' : ''} de retard
                       </span>
                     </div>
                   );
                 })}
                 {overdueTasks.length > 3 && (
                   <div className="text-xs text-red-600 dark:text-red-400 font-medium">
-                    +{overdueTasks.length - 3} more overdue task{overdueTasks.length - 3 !== 1 ? 's' : ''}
+                    +{overdueTasks.length - 3} autre{overdueTasks.length - 3 !== 1 ? 's' : ''} tâche{overdueTasks.length - 3 !== 1 ? 's' : ''} en retard
                   </div>
                 )}
               </div>
@@ -65,7 +65,7 @@ function RemindersBanner({ tasks }) {
             </div>
             <div className="ml-3 flex-1">
               <h3 className="text-sm font-bold text-yellow-800 dark:text-yellow-300 mb-2">
-                📅 {upcomingTasks.length} Upcoming Deadline{upcomingTasks.length !== 1 ? 's' : ''} (Next 3 Days)
+                📅 {upcomingTasks.length} Échéance{upcomingTasks.length !== 1 ? 's' : ''} à Venir (3 Prochains Jours)
               </h3>
               <div className="space-y-1">
                 {upcomingTasks
@@ -77,14 +77,14 @@ function RemindersBanner({ tasks }) {
                     <div key={task.id} className="text-sm text-yellow-700 dark:text-yellow-300 flex items-center justify-between">
                       <span className="font-medium">{task.title}</span>
                       <span className="text-xs bg-yellow-200 dark:bg-yellow-800 px-2 py-0.5 rounded">
-                          {daysUntil === 0 ? 'Due today' : daysUntil === 1 ? 'Due tomorrow' : `Due in ${daysUntil} days`}
+                          {daysUntil === 0 ? 'Aujourd\'hui' : daysUntil === 1 ? 'Demain' : `Dans ${daysUntil} jours`}
                         </span>
                       </div>
                     );
                   })}
                 {upcomingTasks.length > 3 && (
                   <div className="text-xs text-yellow-600 dark:text-yellow-400 font-medium">
-                    +{upcomingTasks.length - 3} more upcoming task{upcomingTasks.length - 3 !== 1 ? 's' : ''}
+                    +{upcomingTasks.length - 3} autre{upcomingTasks.length - 3 !== 1 ? 's' : ''} tâche{upcomingTasks.length - 3 !== 1 ? 's' : ''} à venir
                   </div>
                 )}
               </div>

@@ -142,9 +142,9 @@ function TaskList() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">My Tasks</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Mes Tâches</h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Manage and organize your tasks efficiently
+              Gérez et organisez vos tâches efficacement
             </p>
           </div>
           <div className="flex items-center space-x-3">
@@ -157,7 +157,7 @@ function TaskList() {
                     ? 'bg-white text-indigo-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
-                title="Card View"
+                title="Vue en cartes"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -170,7 +170,7 @@ function TaskList() {
                     ? 'bg-white text-indigo-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
-                title="List View"
+                title="Vue en liste"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -183,7 +183,7 @@ function TaskList() {
                     ? 'bg-white text-indigo-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
-                title="Kanban View"
+                title="Vue Kanban"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
@@ -197,7 +197,7 @@ function TaskList() {
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              New Task
+                Nouvelle Tâche
             </button>
           </div>
         </div>
@@ -212,7 +212,7 @@ function TaskList() {
             </div>
             <input
               type="text"
-              placeholder="Search tasks by title or description..."
+              placeholder="Rechercher des tâches par titre ou description..."
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
               className="block w-full pl-10 pr-3 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg leading-5 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm"
@@ -224,50 +224,50 @@ function TaskList() {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-5 mb-6 border border-gray-200 dark:border-gray-700">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Status</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Statut</label>
               <select
                 value={filters.status}
                 onChange={(e) => handleFilterChange('status', e.target.value)}
                 className="block w-full px-4 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               >
-                <option value="">All Statuses</option>
-                <option value="to_do">To Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="completed">Completed</option>
-                <option value="canceled">Canceled</option>
+                <option value="">Tous les statuts</option>
+                <option value="to_do">À faire</option>
+                <option value="in_progress">En cours</option>
+                <option value="completed">Terminé</option>
+                <option value="canceled">Annulé</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Priority</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Priorité</label>
               <select
                 value={filters.priority}
                 onChange={(e) => handleFilterChange('priority', e.target.value)}
                 className="block w-full px-4 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               >
-                <option value="">All Priorities</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
+                <option value="">Toutes les priorités</option>
+                <option value="high">Élevée</option>
+                <option value="medium">Moyenne</option>
+                <option value="low">Faible</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Category</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Catégorie</label>
               <select
                 value={filters.category}
                 onChange={(e) => handleFilterChange('category', e.target.value)}
                 className="block w-full px-4 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               >
-                <option value="">All Categories</option>
-                <option value="personal">Personal</option>
-                <option value="work">Work</option>
-                <option value="other">Other</option>
+                <option value="">Toutes les catégories</option>
+                <option value="personal">Personnel</option>
+                <option value="work">Travail</option>
+                <option value="other">Autre</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Sort By</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Trier par</label>
               <select
                 value={`${filters.sort_by}_${filters.sort_order}`}
                 onChange={(e) => {
@@ -277,12 +277,12 @@ function TaskList() {
                 }}
                 className="block w-full px-4 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               >
-                <option value="created_at_desc">Newest First</option>
-                <option value="created_at_asc">Oldest First</option>
-                <option value="due_date_asc">Due Date (Earliest)</option>
-                <option value="due_date_desc">Due Date (Latest)</option>
-                <option value="title_asc">Title (A-Z)</option>
-                <option value="title_desc">Title (Z-A)</option>
+                <option value="created_at_desc">Plus récent d'abord</option>
+                <option value="created_at_asc">Plus ancien d'abord</option>
+                <option value="due_date_asc">Date d'échéance (Plus tôt)</option>
+                <option value="due_date_desc">Date d'échéance (Plus tard)</option>
+                <option value="title_asc">Titre (A-Z)</option>
+                <option value="title_desc">Titre (Z-A)</option>
               </select>
             </div>
           </div>
@@ -296,7 +296,7 @@ function TaskList() {
                 onClick={clearFilters}
                 className="px-4 py-2 text-sm font-semibold text-white bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors shadow-sm"
               >
-                Clear Filters
+                Effacer les filtres
               </button>
             </div>
           )}
@@ -313,7 +313,7 @@ function TaskList() {
         <div className="flex items-center justify-center py-16 bg-white dark:bg-gray-800 rounded-lg shadow-md">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 dark:border-indigo-500 mb-4"></div>
-            <div className="text-gray-700 dark:text-gray-300 font-medium">Loading tasks...</div>
+            <div className="text-gray-700 dark:text-gray-300 font-medium">Chargement des tâches...</div>
           </div>
         </div>
       ) : tasks.length === 0 ? (
@@ -336,7 +336,7 @@ function TaskList() {
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
-                New Task
+                Nouvelle Tâche
               </button>
             </div>
           )}
