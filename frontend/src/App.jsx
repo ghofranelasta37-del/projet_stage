@@ -19,6 +19,8 @@ function App() {
       try {
         setUser(JSON.parse(userData))
         setIsAuthenticated(true)
+        // Verify token is still valid by making a test request
+        // This will be handled by the interceptor if token is invalid
       } catch (error) {
         console.error('Error parsing user data:', error)
         localStorage.removeItem('token')
@@ -78,24 +80,39 @@ function App() {
   // Show main app if authenticated
   return (
     <div className="App min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="bg-gradient-to-r from-indigo-600 to-indigo-700 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <h1 className="text-xl font-semibold text-gray-900">
-                Task Manager
+              <h1 className="text-xl font-bold text-white">
+                📋 Task Manager
               </h1>
             </div>
             <div className="flex items-center space-x-4">
               {user && (
-                <span className="text-sm text-gray-700">
-                  {user.name || user.email}
-                </span>
+                <div className="flex items-center space-x-3 bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2">
+                  <div className="w-8 h-8 bg-white/30 rounded-full flex items-center justify-center">
+                    <span className="text-white font-semibold text-sm">
+                      {(user.name || user.email).charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-white/80 font-medium">
+                      {user.name || 'User'}
+                    </span>
+                    <span className="text-xs text-white/60">
+                      {user.email}
+                    </span>
+                  </div>
+                </div>
               )}
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="!bg-red-600 !text-white inline-flex items-center px-4 py-2 text-sm font-bold rounded-lg border-2 border-red-500 hover:!bg-red-700 hover:border-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 shadow-xl hover:shadow-2xl"
               >
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
                 Logout
               </button>
             </div>

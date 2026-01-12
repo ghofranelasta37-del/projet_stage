@@ -13,8 +13,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tasks', function (Blueprint $table) {
-            // Add user_id foreign key
-            $table->foreignId('user_id')->nullable()->after('id')->constrained()->onDelete('cascade');
+            // Add user_id foreign key (not nullable - all tasks must belong to a user)
+            $table->foreignId('user_id')->after('id')->constrained()->onDelete('cascade');
             
             // Add status column first (before migrating data)
             $table->enum('status', ['to_do', 'in_progress', 'completed', 'canceled'])

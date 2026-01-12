@@ -17,6 +17,8 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    } else {
+      console.warn('No token found in localStorage');
     }
     return config;
   },
@@ -32,17 +34,26 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      // Redirect to login - window.location will reload the app
-      if (window.location.pathname !== '/') {
-        window.location.href = '/';
-      }
+      // Force page reload to reset app state
+      window.location.reload();
     }
     return Promise.reject(error);
   }
 );
 
 export const taskService = {
-  getAllTasks: () => api.get('/tasks'),
+  getAllTasks: (filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.status) params.append('status', filters.status);
+    if (filters.priority) params.append('priority', filters.priority);
+    if (filters.category) params.append('category', filters.category);
+    if (filters.search) params.append('search', filters.search);
+    if (filters.sort_by) params.append('sort_by', filters.sort_by);
+    if (filters.sort_order) params.append('sort_order', filters.sort_order);
+    
+    const queryString = params.toString();
+    return api.get(`/tasks${queryString ? `?${queryString}` : ''}`);
+  },
   getTask: (id) => api.get(`/tasks/${id}`),
   createTask: (data) => api.post('/tasks', data),
   updateTask: (id, data) => api.put(`/tasks/${id}`, data),

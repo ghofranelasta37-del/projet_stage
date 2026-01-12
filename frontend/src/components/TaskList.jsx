@@ -1,105 +1,360 @@
 import React, { useState, useEffect } from 'react';
 import { taskService } from '../services/api';
+import TaskCard from './TaskCard';
+import TaskListItem from './TaskListItem';
+import TaskForm from './TaskForm';
 
 function TaskList() {
   const [tasks, setTasks] = useState([]);
-  const [newTask, setNewTask] = useState({ title: '', description: '' });
   const [loading, setLoading] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'list'
+  
+  // Filters
+  const [filters, setFilters] = useState({
+    status: '',
+    priority: '',
+    category: '',
+    search: '',
+    sort_by: 'created_at',
+    sort_order: 'desc',
+  });
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [filters]);
 
   const fetchTasks = async () => {
     try {
       setLoading(true);
-      const response = await taskService.getAllTasks();
+      const response = await taskService.getAllTasks(filters);
       setTasks(response.data);
     } catch (error) {
       console.error('Error fetching tasks:', error);
+      // If 401, the interceptor will handle logout and reload
+      if (error.response?.status !== 401) {
+        // Only show error for non-auth errors
+        console.error('Failed to fetch tasks:', error.response?.data || error.message);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleCreateTask = async (taskData) => {
     try {
-      await taskService.createTask(newTask);
-      setNewTask({ title: '', description: '' });
+      // Check if token exists before making request
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('You are not logged in. Please log in again.');
+        window.location.reload();
+        return;
+      }
+
+      await taskService.createTask(taskData);
+      setIsFormOpen(false);
       fetchTasks();
     } catch (error) {
       console.error('Error creating task:', error);
+      
+      if (error.response?.status === 401) {
+        alert('Your session has expired. Please log in again.');
+        // The interceptor will handle the reload
+        return;
+      }
+
+      const errorMessage = error.response?.data?.message 
+        || error.response?.data?.error 
+        || (error.response?.data?.errors ? Object.values(error.response.data.errors).flat().join(', ') : null)
+        || 'Failed to create task. Please try again.';
+      alert(errorMessage);
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleUpdateTask = async (taskData) => {
+    try {
+      await taskService.updateTask(editingTask.id, taskData);
+      setEditingTask(null);
+      setIsFormOpen(false);
+      fetchTasks();
+    } catch (error) {
+      console.error('Error updating task:', error);
+      alert('Failed to update task. Please try again.');
+    }
+  };
+
+  const handleDeleteTask = async (id) => {
     try {
       await taskService.deleteTask(id);
       fetchTasks();
     } catch (error) {
       console.error('Error deleting task:', error);
+      alert('Failed to delete task. Please try again.');
     }
   };
 
-  const toggleComplete = async (task) => {
+  const handleStatusChange = async (id, newStatus) => {
     try {
-      await taskService.updateTask(task.id, {
-        ...task,
-        completed: !task.completed,
-      });
+      const task = tasks.find(t => t.id === id);
+      await taskService.updateTask(id, { ...task, status: newStatus });
       fetchTasks();
     } catch (error) {
-      console.error('Error updating task:', error);
+      console.error('Error updating task status:', error);
     }
   };
 
-  if (loading) return <div>Loading...</div>;
+  const handleEdit = (task) => {
+    setEditingTask(task);
+    setIsFormOpen(true);
+  };
+
+  const handleFormClose = () => {
+    setIsFormOpen(false);
+    setEditingTask(null);
+  };
+
+  const handleFilterChange = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      status: '',
+      priority: '',
+      category: '',
+      search: '',
+      sort_by: 'created_at',
+      sort_order: 'desc',
+    });
+  };
+
+  const hasActiveFilters = filters.status || filters.priority || filters.category || filters.search;
 
   return (
-    <div style={{ maxWidth: '600px', margin: '50px auto', padding: '20px' }}>
-      <h1>Task Manager</h1>
-      
-      <form onSubmit={handleSubmit} style={{ marginBottom: '20px' }}>
-        <input
-          type="text"
-          placeholder="Task title"
-          value={newTask.title}
-          onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-          required
-          style={{ width: '100%', padding: '10px', marginBottom: '10px' }}
-        />
-        <textarea
-          placeholder="Description"
-          value={newTask.description}
-          onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-          style={{ width: '100%', padding: '10px', marginBottom: '10px' }}
-        />
-        <button type="submit" style={{ padding: '10px 20px' }}>Add Task</button>
-      </form>
-
-      <div>
-        {tasks.map((task) => (
-          <div
-            key={task.id}
-            style={{
-              border: '1px solid #ddd',
-              padding: '15px',
-              marginBottom: '10px',
-              borderRadius: '5px',
-            }}
-          >
-            <h3 style={{ textDecoration: task.completed ? 'line-through' : 'none' }}>
-              {task.title}
-            </h3>
-            <p>{task.description}</p>
-            <button onClick={() => toggleComplete(task)} style={{ marginRight: '10px' }}>
-              {task.completed ? 'Undo' : 'Complete'}
-            </button>
-            <button onClick={() => handleDelete(task.id)}>Delete</button>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">My Tasks</h1>
+            <p className="mt-1 text-sm text-gray-500">
+              Manage and organize your tasks efficiently
+            </p>
           </div>
-        ))}
+          <div className="flex items-center space-x-3">
+            {/* View Toggle */}
+            <div className="flex items-center bg-gray-100 rounded-lg p-1 shadow-sm">
+              <button
+                onClick={() => setViewMode('cards')}
+                className={`px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+                  viewMode === 'cards'
+                    ? 'bg-white text-indigo-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                title="Card View"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+                  viewMode === 'list'
+                    ? 'bg-white text-indigo-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                title="List View"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
+            <button
+              onClick={() => setIsFormOpen(true)}
+              className="inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-lg shadow-lg text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform hover:scale-105"
+            >
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              New Task
+            </button>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-4">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg className="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              placeholder="Search tasks by title or description..."
+              value={filters.search}
+              onChange={(e) => handleFilterChange('search', e.target.value)}
+              className="block w-full pl-10 pr-3 py-3 border-2 border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm"
+            />
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white rounded-lg shadow-md p-5 mb-6 border border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+              <select
+                value={filters.status}
+                onChange={(e) => handleFilterChange('status', e.target.value)}
+                className="block w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg bg-white text-gray-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">All Statuses</option>
+                <option value="to_do">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="canceled">Canceled</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Priority</label>
+              <select
+                value={filters.priority}
+                onChange={(e) => handleFilterChange('priority', e.target.value)}
+                className="block w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg bg-white text-gray-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">All Priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+              <select
+                value={filters.category}
+                onChange={(e) => handleFilterChange('category', e.target.value)}
+                className="block w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg bg-white text-gray-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">All Categories</option>
+                <option value="personal">Personal</option>
+                <option value="work">Work</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Sort By</label>
+              <select
+                value={`${filters.sort_by}_${filters.sort_order}`}
+                onChange={(e) => {
+                  const [sort_by, sort_order] = e.target.value.split('_');
+                  handleFilterChange('sort_by', sort_by);
+                  handleFilterChange('sort_order', sort_order);
+                }}
+                className="block w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg bg-white text-gray-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="created_at_desc">Newest First</option>
+                <option value="created_at_asc">Oldest First</option>
+                <option value="due_date_asc">Due Date (Earliest)</option>
+                <option value="due_date_desc">Due Date (Latest)</option>
+                <option value="title_asc">Title (A-Z)</option>
+                <option value="title_desc">Title (Z-A)</option>
+              </select>
+            </div>
+          </div>
+
+          {hasActiveFilters && (
+            <div className="mt-5 flex items-center justify-between pt-4 border-t border-gray-200">
+              <span className="text-sm font-medium text-gray-700">
+                {tasks.length} task{tasks.length !== 1 ? 's' : ''} found
+              </span>
+              <button
+                onClick={clearFilters}
+                className="px-4 py-2 text-sm font-semibold text-white bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors shadow-sm"
+              >
+                Clear Filters
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Task List */}
+      {loading ? (
+        <div className="flex items-center justify-center py-16 bg-white rounded-lg shadow-md">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-4"></div>
+            <div className="text-gray-700 font-medium">Loading tasks...</div>
+          </div>
+        </div>
+      ) : tasks.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-lg shadow-md border border-gray-200">
+          <svg className="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <h3 className="mt-2 text-lg font-semibold text-gray-900">No tasks</h3>
+          <p className="mt-2 text-sm text-gray-600">
+            {hasActiveFilters 
+              ? 'Try adjusting your filters to see more tasks.' 
+              : 'Get started by creating a new task.'}
+          </p>
+          {!hasActiveFilters && (
+            <div className="mt-6">
+              <button
+                onClick={() => setIsFormOpen(true)}
+                className="inline-flex items-center px-6 py-3 border border-transparent shadow-lg text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 transition-all duration-200 transform hover:scale-105"
+              >
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                New Task
+              </button>
+            </div>
+          )}
+        </div>
+      ) : viewMode === 'cards' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onEdit={handleEdit}
+              onDelete={handleDeleteTask}
+              onStatusChange={handleStatusChange}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {tasks.map((task) => (
+            <TaskListItem
+              key={task.id}
+              task={task}
+              onEdit={handleEdit}
+              onDelete={handleDeleteTask}
+              onStatusChange={handleStatusChange}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Task Form Modal */}
+      <TaskForm
+        task={editingTask}
+        isOpen={isFormOpen}
+        onClose={handleFormClose}
+        onSubmit={editingTask ? handleUpdateTask : handleCreateTask}
+        onDelete={handleDeleteTask}
+      />
     </div>
   );
 }
