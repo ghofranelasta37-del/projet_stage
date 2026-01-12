@@ -3,8 +3,10 @@ import './App.css'
 import TaskList from './components/TaskList'
 import Login from './components/Login'
 import Register from './components/Register'
+import { useTheme } from './contexts/ThemeContext'
 
 function App() {
+  const { isDarkMode, toggleTheme } = useTheme()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [currentView, setCurrentView] = useState('login') // 'login' or 'register'
   const [user, setUser] = useState(null)
@@ -52,8 +54,8 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+        <div className="text-gray-600 dark:text-gray-300">Loading...</div>
       </div>
     )
   }
@@ -79,8 +81,8 @@ function App() {
 
   // Show main app if authenticated
   return (
-    <div className="App min-h-screen bg-gray-50">
-      <nav className="bg-gradient-to-r from-indigo-600 to-indigo-700 shadow-lg">
+    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+      <nav className="bg-gradient-to-r from-indigo-600 to-indigo-700 dark:from-indigo-800 dark:to-indigo-900 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
@@ -106,6 +108,21 @@ function App() {
                   </div>
                 </div>
               )}
+              <button
+                onClick={toggleTheme}
+                className="inline-flex items-center justify-center px-3 py-2 text-sm font-bold rounded-lg !bg-yellow-400 !text-gray-900 hover:!bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-400 transition-all duration-200 shadow-lg hover:shadow-xl border-2 border-yellow-500"
+                title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {isDarkMode ? (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                )}
+              </button>
               <button
                 onClick={handleLogout}
                 className="!bg-red-600 !text-white inline-flex items-center px-4 py-2 text-sm font-bold rounded-lg border-2 border-red-500 hover:!bg-red-700 hover:border-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 shadow-xl hover:shadow-2xl"

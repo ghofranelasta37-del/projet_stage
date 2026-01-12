@@ -1,12 +1,13 @@
 import React from 'react';
+import { isOverdue, isDueSoon, formatDate } from '../utils/dateUtils';
 
 function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
   const getStatusColor = (status) => {
     const colors = {
-      to_do: 'bg-gray-100 text-gray-800',
-      in_progress: 'bg-blue-100 text-blue-800',
-      completed: 'bg-green-100 text-green-800',
-      canceled: 'bg-red-100 text-red-800',
+      to_do: 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200',
+      in_progress: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
+      completed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
+      canceled: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
     };
     return colors[status] || colors.to_do;
   };
@@ -22,34 +23,24 @@ function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
 
   const getCategoryColor = (category) => {
     const colors = {
-      personal: 'bg-purple-100 text-purple-800',
-      work: 'bg-indigo-100 text-indigo-800',
-      other: 'bg-gray-100 text-gray-800',
+      personal: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200',
+      work: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200',
+      other: 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200',
     };
     return colors[category] || colors.other;
   };
 
-  const formatDate = (dateString) => {
-    if (!dateString) return null;
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
-    });
-  };
-
-  const isOverdue = (dueDate) => {
-    if (!dueDate) return false;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const due = new Date(dueDate);
-    due.setHours(0, 0, 0, 0);
-    return due < today && task.status !== 'completed';
-  };
+  const taskIsOverdue = isOverdue(task.due_date, task.status);
+  const taskIsDueSoon = isDueSoon(task.due_date, 3, task.status);
 
   return (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-4 border-l-4 border-indigo-500 border-t border-r border-b border-gray-100">
+    <div className={`rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-4 border-l-4 ${
+      taskIsOverdue 
+        ? 'bg-red-50 dark:bg-red-900/20 border-l-red-600 dark:border-l-red-500 border-t border-r border-b border-red-200 dark:border-red-800' 
+        : taskIsDueSoon
+        ? 'bg-yellow-50 dark:bg-yellow-900/20 border-l-yellow-500 dark:border-l-yellow-400 border-t border-r border-b border-yellow-200 dark:border-yellow-800'
+        : 'bg-white dark:bg-gray-800 border-indigo-500 dark:border-indigo-600 border-t border-r border-b border-gray-100 dark:border-gray-700'
+    }`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4 flex-1">
           <div className={`w-3 h-3 rounded-full ${getPriorityColor(task.priority)} shadow-sm`} 
@@ -57,7 +48,7 @@ function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
           
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1">
-              <h3 className="text-base font-bold text-gray-900 truncate">
+              <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 truncate">
                 {task.title}
               </h3>
               <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${getStatusColor(task.status)}`}>
@@ -65,7 +56,7 @@ function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
               </span>
             </div>
             {task.description && (
-              <p className="text-sm text-gray-600 truncate mb-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 truncate mb-2">
                 {task.description}
               </p>
             )}
@@ -75,12 +66,15 @@ function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
               </span>
               {task.due_date && (
                 <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${
-                  isOverdue(task.due_date) 
-                    ? 'bg-red-100 text-red-800' 
-                    : 'bg-gray-100 text-gray-800'
+                  taskIsOverdue 
+                    ? 'bg-red-200 dark:bg-red-800 text-red-900 dark:text-red-200 border-2 border-red-400 dark:border-red-600 font-bold' 
+                    : taskIsDueSoon
+                    ? 'bg-yellow-200 dark:bg-yellow-800 text-yellow-900 dark:text-yellow-200 border-2 border-yellow-400 dark:border-yellow-600 font-bold'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
                 }`}>
                   📅 {formatDate(task.due_date)}
-                  {isOverdue(task.due_date) && ' ⚠️'}
+                  {taskIsOverdue && ' ⚠️ OVERDUE'}
+                  {!taskIsOverdue && taskIsDueSoon && ' ⏰ Due Soon'}
                 </span>
               )}
             </div>
@@ -91,7 +85,7 @@ function TaskListItem({ task, onEdit, onDelete, onStatusChange }) {
           <select
             value={task.status}
             onChange={(e) => onStatusChange(task.id, e.target.value)}
-            className="text-sm font-semibold border-2 border-gray-300 rounded-lg px-3 py-1.5 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"
+            className="text-sm font-semibold border-2 border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"
           >
             <option value="to_do">To Do</option>
             <option value="in_progress">In Progress</option>
